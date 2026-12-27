@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png -text
+*.zip -text
+*.csv -text
+scripts/melon-archive.user.js -text

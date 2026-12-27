@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C109 · 品书收集进度</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152d3a;--muted:#576e79;--teal:#006e67;--line:#dce5e6;--wash:#f3f7f8;--white:#fff;--pale:#e2f4f0}
+body{margin:0;background:var(--wash);color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft YaHei UI","Yu Gothic UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1640px;margin:auto;padding:0 clamp(14px,3vw,48px) 38px}
+button,select,input{font:inherit;color:inherit;background:white;border:1px solid #cddadc;border-radius:7px;min-height:34px;padding:5px 11px}
+button,select,summary{cursor:pointer}
+button:hover,select:hover{border-color:var(--teal);background:var(--pale)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #de8800;outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+[hidden]{display:none!important}
+header,.line,.row,.actions,.tabs,.toolbar,.progress,.controls,.links,.shots,.title,.tagset,.modalbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,.line,.modalbar{justify-content:space-between}
+header{padding:23px 0 18px}
+.title{gap:14px}
+.logo{font:bold 21px/1.25 "Segoe UI",sans-serif;background:var(--ink);color:#fff;letter-spacing:.6px;padding:7px 12px;border-radius:7px;border-right:5px solid #24b39d}
+h1{font-size:24px;margin:0;letter-spacing:.03em}h2{font-size:17px;margin:0}
+small,.muted,footer{color:var(--muted);font-size:12px}
+.sub{font-size:12px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
+.actions{gap:16px;color:var(--muted);font-size:13px}
+.actions select{font-weight:600;color:var(--ink)}
+.progress{display:grid;grid-template-columns:1.36fr repeat(3,1fr);gap:12px;align-items:stretch}
+.card,.filters,.sheet{border:1px solid var(--line);border-radius:13px;background:white;box-shadow:0 2px 4px #19364004}
+.card{padding:15px 19px;display:grid;align-content:center;gap:7px;text-align:left;min-width:0}
+.card.overall{background:#133946;color:#fff;border-color:#133946;grid-template-columns:auto 1fr;align-items:center;gap:18px}
+.ring{width:84px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#51dbc1 var(--ratio),#365967 0)}
+.ring strong{border-radius:50%;width:70px;aspect-ratio:1;display:grid;place-items:center;font-size:19px;background:#133946}
+.card b{font-size:16px}
+.overall small{color:#cce2e4;font-size:13px}
+.fig{font-size:25px;font-weight:700;line-height:1.3}
+.fig em{font:normal 15px/1.5 "Segoe UI",sans-serif;opacity:.76}
+.track{height:6px;border-radius:4px;overflow:hidden;background:#e7eff0}
+.track i{display:block;height:100%;background:#119382;border-radius:inherit}
+.card.day[aria-pressed=true]{background:#eaf9f6;color:var(--ink);border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.teal{color:var(--teal);font-weight:650}
+.filters{margin-top:15px;padding:14px 17px;display:grid;gap:12px}
+.toolbar,.controls,.tabs,.tagset{gap:7px}
+.toolbar{justify-content:space-between}
+.controls label,.toolbar span.label{font-size:13px;font-weight:600;color:var(--muted);margin-right:4px}
+.search{flex:1;min-width:220px;max-width:500px;position:relative}
+.search svg{position:absolute;top:10px;left:12px;color:#70868d}
+input{width:100%;padding:8px 10px 8px 38px}
+.tabs{gap:3px;background:var(--wash);border-radius:8px;padding:3px}
+.tabs button,.reset{border-color:transparent;background:transparent}
+.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+.reset{color:var(--teal);font-size:13px}
+.chip{display:inline-flex;gap:7px;align-items:center;font-size:13px;white-space:nowrap;padding:5px 10px}
+.chip[aria-pressed=true]{background:white;color:var(--ink);border-color:#809998}
+.chip[aria-pressed=false]{opacity:.55}
+.dot{display:inline-grid;place-items:center;width:15px;height:15px;background:var(--c);border-radius:4px;box-shadow:inset 0 0 0 1px #0001;color:var(--fg,#172d38);font-size:12px;font-weight:900}
+.chip[aria-pressed=true] .dot:before{content:'✓'}
+.chip b{font-size:12px}
+#result{margin:15px 2px 10px;gap:6px}
+#total{font-weight:700}
+.sheet{overflow:clip}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+th,td{text-align:left;padding:12px 10px;overflow-wrap:anywhere}
+th{color:#47606a;font-weight:600;font-size:12px;background:#e9eff1;padding-top:10px;padding-bottom:10px}
+td{border-top:1px solid var(--line);vertical-align:middle}
+th:first-child,td:first-child{padding-left:17px}
+td:last-child{padding-right:15px}
+thead{position:sticky;top:0;z-index:1;box-shadow:0 1px 0 var(--line)}
+tbody tr:hover{background:#f7fcfb}
+.booth{font-size:16px;letter-spacing:.01em}
+.color{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;padding-top:4px}
+.name{font-size:15px;font-weight:700}
+.author{color:var(--muted);margin:1px 0 4px}
+.copy,.more{font-size:12px;min-height:24px;padding:2px 7px;color:var(--teal)}
+.tag{background:#edf2f4;display:inline-block;font-size:12px;line-height:1.6;padding:2px 7px;border-radius:5px;min-height:auto;color:#435f70;border:none}
+.warn{background:#fff1da;color:#904b03}
+.ok{color:var(--teal);background:var(--pale)}
+.miss{color:#9e442c;background:#ffede8}
+.state{display:flex;align-items:center;gap:6px;font-weight:650;margin-bottom:5px;white-space:nowrap}
+.state:before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
+.state.y{color:#08776a}.state.n{color:#a3492f}
+.shots,.links{gap:5px}
+.shots{margin-top:4px}
+.shot{padding:0;background:#f5f7f8;border-radius:5px;overflow:hidden;display:block;position:relative;min-height:0;flex:none}
+.shot img{width:42px;height:56px;display:block;object-fit:contain}
+.cut img{width:54px;height:76px}
+.shot:hover{box-shadow:0 0 0 2px #089d89}
+.shot i{font:normal 11px/1.4 sans-serif;position:absolute;bottom:0;right:0;background:#193540da;color:white;padding:0 3px}
+.links a,.links span{display:grid;place-items:center;width:26px;height:29px}
+.links img{width:25px;height:25px;object-fit:contain}
+.links span{opacity:.24;filter:grayscale(1)}
+.links a:hover{transform:translateY(-2px)}
+.memo{max-height:4.65em;overflow:auto;font-size:12px;color:#48616f;white-space:pre-wrap}
+#empty{text-align:center;padding:50px 20px}
+footer{padding:20px 0}footer a{margin-right:12px}
+dialog{color:inherit;background:#fff;width:min(1180px,96vw);max-width:96vw;padding:0;border:none;border-radius:15px;max-height:96dvh;box-shadow:0 15px 80px #0003}
+dialog::backdrop{background:#0a1e2ed1}
+body:has(dialog[open]){overflow:hidden}
+.modalbar{padding:12px 16px;flex-wrap:nowrap;border-bottom:1px solid var(--line)}
+#close{font-size:20px;line-height:1}
+#inside{display:grid;grid-template-columns:minmax(0,1fr) 355px;height:min(79dvh,900px)}
+.viewer{min-height:0;background:#102632;color:white;display:grid;grid-template-rows:1fr auto;min-width:0}
+#canvas{overflow:auto;min-height:0;display:grid;place-items:center}
+#canvas img{display:block;width:100%;height:100%;min-height:0;object-fit:contain;cursor:zoom-in}
+#canvas.zoom{display:block}#canvas.zoom img{width:180%;height:auto;cursor:zoom-out}
+.viewer .line{padding:10px 14px;justify-content:center}
+.viewer button,.viewer a{color:white;font-size:13px;padding:4px 10px;background:#294754;border:1px solid #44606b;border-radius:6px}
+.viewer button:hover{background:#395c68}
+#panel{padding:14px 17px;overflow:auto;font-size:13px;overflow-wrap:anywhere}
+#panel h3{font-size:14px;margin:15px 0 7px;border-top:1px solid var(--line);padding-top:13px}
+#panel p{margin:5px 0 10px}
+#panel .shot.selected{box-shadow:0 0 0 2px #00927b}
+#panel .shots{gap:9px;margin:10px 2px}
+#panel .shot img{width:60px;height:80px}
+.notice{padding:9px 11px;border-radius:7px;margin:8px 0}
+#panel .notice a{display:block;margin:5px 0}
+#panel .prod{padding:8px 0;border-bottom:1px dotted var(--line)}
+@media(min-width:1250px){.links{gap:7px}.links a,.links span{width:28px}.links img{width:27px;height:27px}}
+@media(max-width:1150px){.card{padding:12px}.card.overall{gap:10px}.ring{width:70px}.ring strong{width:58px;font-size:16px}.fig{font-size:21px}th,td{padding:10px 6px}.memo{max-height:6em}}
+@media(max-width:980px){
+.progress{grid-template-columns:repeat(3,1fr)}.card.overall{grid-column:1/-1;display:flex;gap:16px}.overall>div:last-child{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sheet,table,tbody{display:block;border:none;background:transparent;box-shadow:none;overflow:visible}
+thead{display:none}
+tbody{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(385px,100%),1fr))}
+tr{background:white;border-radius:10px;padding:14px;display:grid;gap:8px 12px;border:1px solid var(--line);grid-template-columns:56px 1fr auto;align-content:start}
+td,td:first-child,td:last-child{padding:0;border:none;display:block}
+td:nth-child(1){grid-area:1/2}td:nth-child(2){grid-area:1/1/3}td:nth-child(3){grid-area:2/2/3/4}td:nth-child(4){grid-area:1/3}
+td:nth-child(n+5){grid-column:1/-1}
+td:nth-child(5),td:nth-child(6){display:flex;align-items:center;flex-wrap:wrap;gap:10px;border-top:1px solid var(--line);padding-top:7px}
+td:nth-child(6):before{content:"Melonbooks";font-size:12px;color:var(--muted)}
+#inside{grid-template-columns:minmax(0,1fr) 290px}
+}
+@media(max-width:700px){
+h1{font-size:20px}.title{gap:8px}.logo{font-size:17px}.actions{font-size:12px;gap:7px}header{padding:14px 0}
+.progress{gap:6px}.card{padding:9px;gap:5px}.card.day b{font-size:14px}.day .line{gap:2px}.day .line small{font-size:11px}.day .teal{display:none}
+.overall>div:last-child{gap:4px 12px}.overall .fig{font-size:19px}.filters{padding:10px;gap:9px}
+.card.day .line:nth-child(2){flex-direction:column;align-items:flex-start}
+.card.day .line:first-child{flex-direction:column;align-items:flex-start}
+.search{max-width:none;flex-basis:100%}button,select{font-size:13px;padding:5px 8px}.chip{gap:4px;font-size:12px;padding:5px}.controls label{display:none}
+#inside{grid-template-columns:1fr;grid-template-rows:minmax(240px,53dvh) 1fr;height:84dvh}
+#panel{padding:9px 12px}.modalbar{padding:8px 11px}h2{font-size:14px;overflow-wrap:anywhere}
+.viewer .line{gap:6px;padding:6px}.viewer button,.viewer a{padding:3px 6px;font-size:12px}
+}
+</style></head>
+<body><main>
+<header>
+<div class="title"><span class="logo">C109</span><h1>品书收集进度</h1></div>
+<div class="actions"><small id="stamp"></small>
+<select id="scope" aria-label="清单范围"><option value="current">最新 CSV</option><option value="history">历史未标记</option><option value="all">含历史的全部</option></select>
+<button id="screen">全屏</button></div>
+</header>
+<section class="progress" id="progress" aria-label="按参展日查看"></section>
+<section class="filters">
+<div class="toolbar"><div class="tabs" id="states"></div>
+<div class="controls"><label for="hall">场馆</label><select id="hall" aria-label="场馆"><option value="">全部场馆</option><option value="東">东馆</option><option value="西">西馆</option><option value="南">南馆</option></select>
+<select id="flag" aria-label="专项筛选"></select></div>
+<label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
+<input type="search" id="q" placeholder="查摊位、社团、作者、X 账号、商品、备注…" aria-label="搜索"></label></div>
+<div class="toolbar"><div class="controls"><label>标记颜色</label><div id="colors" class="controls"></div><button id="toggle" class="reset">全不选</button></div>
+<div class="controls"><button class="reset" id="reset">重置筛选</button><button id="export">导出结果 TSV</button></div></div>
+</section>
+<div class="line" id="result"><div id="total" aria-live="polite"></div><small>点击日期卡片可筛选，再点取消。仅目标日主要品书计入完成。</small></div>
+<section class="sheet"><table><colgroup><col style="width:10%"><col style="width:7%"><col style="width:20%"><col style="width:10%"><col style="width:16%"><col style="width:15%"><col style="width:22%"></colgroup>
+<thead><tr><th>摊位 / 标记</th><th>场刊</th><th>社团 / 作者</th><th>收集状态</th><th>品书 / 原帖</th><th>Melonbooks</th><th>平台链接 / 备注</th></tr></thead><tbody id="list"></tbody></table>
+<div id="empty" hidden>没有符合条件的摊位。<button class="reset" id="clear">清除筛选</button></div></section>
+<footer><div id="source"></div>
+<p>页面按所选范围、场馆、颜色、专项条件和关键词统计。日期卡片保留各日对照，状态按钮仅切换结果列表。预览已内嵌，查看本地原图和以下报告需保留项目目录。</p>
+<a target="_blank" href="C109_01_X品书与商品原图/核查记录.html">X 核查记录 ↗</a>
+<a target="_blank" href="C109_01_X品书与商品原图/品书摊位筛查.html">摊位筛查 ↗</a>
+<a target="_blank" href="C109_01_X品书与商品原图/跨日同名警告.html">跨日同名 ↗</a>
+<a target="_blank" href="C109_02_Melonbooks_CSV商品封面/Melonbooks日志.html">CSV 商品 ↗</a>
+<a target="_blank" href="C109_03_Melonbooks_书签分类封面/Melonbooks书签巡查.html">书签商品 ↗</a></footer>
+</main>
+<dialog id="detail" aria-labelledby="heading"><div class="modalbar"><h2 id="heading"></h2><button id="close" aria-label="关闭">×</button></div>
+<div id="inside"><section class="viewer"><div id="canvas"></div><div class="line"><button id="back" aria-label="上一张">←</button><span id="counter"></span><button id="next" aria-label="下一张">→</button><button id="zoom">放大</button><a id="original" target="_blank" rel="noopener">本地原图 ↗</a></div></section><aside id="panel"></aside></div></dialog>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+__SCRIPT__
+</script></body></html>

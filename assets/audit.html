@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C109 场刊数据库与 CSV 核对</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f2;color:#1d323a;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1110px;margin:auto;padding:28px 20px 60px}
+header{padding:26px 30px;background:#133e46;color:white;border-radius:16px}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.25;margin:6px 0 12px}h2{font-size:20px;margin:20px 0 8px}p{margin:8px 0}
+header small{color:#a7e4dc;letter-spacing:2px}header p{color:#e3f2ed}strong{color:#116961}
+a{color:#006b77;text-underline-offset:3px}small,.muted{color:#536872}code,b,output{font-variant-numeric:tabular-nums}
+.summary{margin:14px 0;background:white;padding:12px 18px;border:1px solid #dce3dd;border-radius:10px;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600}summary:hover{color:#007370}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid #e5ebe8;vertical-align:top}
+th{background:#edf4f1}td:first-child{color:#405d66}
+details[open]>summary{color:#007068}section{overflow:auto;margin-bottom:12px}
+nav{position:sticky;top:0;display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 0;background:#f5f6f2;z-index:1}
+input,select,button{font:inherit;color:inherit;border-radius:7px;border:1px solid #afc1bc;background:white;padding:8px 11px;min-width:0}
+input{flex:1;min-width:180px}button{cursor:pointer}output{min-width:76px;color:#135f5a;text-align:center}
+.record{background:white;border-bottom:1px solid #dbe3df;scroll-margin-top:110px}
+.line{display:grid;grid-template-columns:102px 1.3fr 1fr 1fr 1.4fr 20px;align-items:center;gap:10px;padding:12px 15px;overflow-wrap:anywhere;font-weight:400}
+.line::-webkit-details-marker{display:none}.line:after{content:'＋';color:#457873;font-weight:600}.record[open] .line:after{content:'−'}
+.line b{color:#145d5a}.line em{font-size:13px;color:#925016;font-style:normal}.line i{color:#526874;font-style:normal;font-size:14px}
+.heading{background:#dceae5;border-radius:8px 8px 0 0;color:#35565a;font-size:13px;padding-block:7px}.heading:after{content:''}
+.body{padding:4px 16px 18px;display:grid;grid-template-columns:minmax(240px,36%) 1fr;gap:18px;overflow-wrap:anywhere}
+.pics{display:flex;gap:2px;align-items:start;margin:10px 0;flex-wrap:wrap}
+img{max-width:100%;height:auto;display:block}figure{flex:1;min-width:0;max-width:211px;margin:0}figcaption{font-size:12px;color:#5e6a6d}
+.body td:first-child{width:18%}.body table{table-layout:fixed}.body th:first-child{width:19%}.body p{font-size:14px}
+footer{margin-top:20px;color:#596c6a;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:720px){main{padding:12px 10px 36px}header{padding:16px}.line{grid-template-columns:94px 1fr 18px;gap:2px 6px;padding:10px}
+.line:after{grid-column:3;grid-row:1}.line i,.line em{grid-column:2}.heading{display:none}.body{display:block;padding:0 10px 15px}
+input{flex-basis:100%}nav{gap:5px}select,button,input{padding:6px;font-size:14px}output{font-size:13px;min-width:58px}td,th{padding:6px}.summary{padding:10px}}
+</style>
+<main>
+<header><small>COMIC MARKET 109　 /　2026.12.29 – 12.31</small>
+<h1>场刊数据库与 CSV 核对</h1>
+@@SUMMARY@@
+<nav><input type="search" placeholder="搜索摊位、作者、账号、编号或简介" aria-label="搜索"><select id="day" aria-label="日期"><option value="">全部日期</option><option value="火">29 日 · 火</option><option value="水">30 日 · 水</option><option value="木">31 日 · 木</option></select>
+<select id="filter" aria-label="筛选"><option value="">全部记录</option><option value="note">有提示</option><option value="pix">可补 Pixiv</option><option value="author">作者缺失或不同</option><option value="missing">库内缺 X</option><option value="homepage">仅主页有 X</option><option value="bad">主页异常</option><option value="memo">备注账号不同</option><option value="other">另有同名</option><option value="book">有书名</option><option value="desc">有简介</option><option value="ab">双摊位</option></select>
+<button>重置</button><output>@@COUNT@@</output></nav>
+<div class="line heading"><span>摊位</span><span>社团</span><span>作者 · CSV</span><span>展馆 / WCId</span><span>核对提示</span></div>
+@@ROWS@@<p id="empty" hidden>没有符合条件的记录。请更换关键词或重置筛选。</p>
+<footer>@@FOOT@@</footer>
+</main>
+<script>
+const select=s=>document.querySelector(s),q=select("input"),day=select("#day"),f=select("#filter");
+const norm=s=>s.normalize("NFKC").toLowerCase().replace(/\s+/g," ").trim();
+const records=[...document.querySelectorAll(".record")].map(el=>({el,txt:norm(el.textContent),tags:el.dataset.tags.split(" ")}));
+function filterAll(){
+ let n=0;
+ const words=norm(q.value).split(" ");
+ for(const {el,txt,tags} of records){
+  const ok=(!day.value||day.value===el.dataset.day)&&(!f.value||tags.includes(f.value))&&words.every(w=>txt.includes(w));
+  el.hidden=!ok;
+  if(ok)n++;
+ }
+ select("output").textContent=n+" / "+records.length;
+ select("#empty").hidden=n>0;
+}
+for (const el of [q,day,f])el.oninput=filterAll;
+select("button").onclick=()=>{q.value=f.value=day.value="";filterAll()};
+filterAll();
+</script></html>

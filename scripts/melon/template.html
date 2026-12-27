@@ -1,0 +1,55 @@
+<!doctype html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Melonbooks · C109 书签巡查</title>
+
+<style>
+
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;color:#1e3634;background:#f4f6f2}main{max-width:1180px;margin:auto;padding:28px 26px 60px}a{color:#006349;text-decoration:none}a:hover{text-decoration:underline}small,summary{font-size:13px;color:#526c68}h1,h2,p{margin:0}h1{font-size:30px;margin:3px 0 15px}h2{font-size:20px;margin:2px 0}.top{font-weight:bold;letter-spacing:.1em;color:#39715e}.stats{display:flex;flex-wrap:wrap;gap:8px 32px;margin:8px 0 12px}.stats b{font:600 25px "Segoe UI",sans-serif;margin-right:5px;color:#095843}.links{display:flex;flex-wrap:wrap;gap:5px 24px;margin-bottom:10px}details{margin-top:10px}summary,button{cursor:pointer}details p{margin-top:6px;font-size:14px;max-width:920px}nav{display:flex;gap:7px;flex-wrap:wrap;align-items:center;position:sticky;top:0;background:#f4f6f2;z-index:3;padding:14px 0}button,input,select{padding:7px 12px;background:#fff;border:1px solid #c9d8d0;border-radius:7px;font:inherit;color:inherit}button[aria-pressed=true]{background:#175645;color:#fff;border-color:#175645}input{flex:1;min-width:175px}article{background:white;padding:17px 20px;border-radius:11px;border:1px solid #dae3dd;margin-bottom:12px;overflow-wrap:anywhere}header{display:grid;grid-template-columns:40% 1fr;gap:20px;align-items:center}h2 span{color:#156049;background:#ddf3df;font-size:13px;padding:3px 8px;border-radius:5px;white-space:nowrap}.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));margin:16px 0 5px}.pic{display:block;height:254px;background:#f4f5f1;border-radius:6px;margin-bottom:5px}img{width:100%;height:100%;object-fit:contain}section{font-size:14px}section a{font-weight:600}.note{margin-top:6px;color:#865027;font-size:13px}body.hide .pic{display:none}.signed .grid{display:none}#count{min-width:8em;text-align:right}footer{margin-top:24px;font-size:13px;color:#61746e}
+
+@media(max-width:640px){main{padding:15px 12px}h1{font-size:24px}article{padding:14px}header{grid-template-columns:1fr;gap:7px}.grid{grid-template-columns:1fr 1fr;gap:10px}.pic{height:190px}nav{font-size:13px;gap:5px}button,input,select{padding:6px 8px}.stats{gap:5px 18px}.stats b{font-size:21px}}
+
+
+
+header h2 span{background:#edf1ed;color:#51695f}
+
+article[data-state=yes] h2 span{color:#156049;background:#ddf3df}
+
+article[data-state=empty] h2 span{background:#fff0dd;color:#934e20}
+
+select{max-width:210px}nav{font-size:14px}button,input,select{padding:6px 9px}
+
+nav input{min-width:150px}#count{font-variant-numeric:tabular-nums}
+
+@media(max-width:640px){nav{font-size:12px}nav input{min-width:140px}nav button,nav select,nav input{padding:6px}}
+
+.related summary{color:#006349;font-weight:600}.related p{font-size:13px;padding-top:6px;border-top:1px solid #e5ebe7}</style></head><body><main><nav><button data-mode="all" aria-pressed="true">全部</button><button data-mode="yes">有封面</button><button data-mode="no">未见首发</button><button data-mode="empty">空页与异常</button><button data-mode="signed">旧作签名版</button><button id="toggle">隐藏图片</button>
+
+<input type="search" aria-label="搜索" placeholder="社团、作者、商品名或编号"><small id="count"></small></nav>
+
+@@cards@@
+
+<footer>bookmarks_2026_12_22.html　·　Melon Archive 2.2.1　·　日本时间</footer>
+
+</main><script>
+
+const cards=[...document.querySelectorAll('article')],filter=document.querySelector('input'),cat=document.querySelector('select'),buttons=[...document.querySelectorAll('[data-mode]')],toggle=document.querySelector('#toggle');
+
+const norm=s=>s.normalize('NFKC').replace(/\s+/g,'').toLowerCase();let mode='all';
+
+function show(){let n=0,pics=0;const query=norm(filter.value);document.body.classList.toggle('signed',mode==='signed');
+
+for(let a of cards){const cnt=+a.dataset.n,old=+a.dataset.old;
+
+const ok=(!cat.value||cat.value===a.dataset.cat)&&(mode==='all'||mode===a.dataset.state||(mode==='signed'&&old>0))&&norm(a.textContent).includes(query);a.hidden=!ok;
+
+if(ok){n++;pics+=mode==='signed'?old:cnt}for(let d of a.querySelectorAll('details'))d.open=(mode==='signed'&&d.classList.contains('older'))||Boolean(query&&norm(d.textContent).includes(query))}
+
+document.querySelector('#count').textContent=n+' 个社团 · '+pics+(mode==='signed'?' 件':' 张')}
+
+for(let b of buttons)b.onclick=()=>{mode=b.dataset.mode;for(let x of buttons)x.setAttribute('aria-pressed',String(x===b));show();window.scrollTo(0,0)}
+
+toggle.onclick=()=>{toggle.textContent=document.body.classList.toggle('hide')?'显示图片':'隐藏图片'};filter.oninput=show;cat.onchange=()=>{show();window.scrollTo(0,0)};show()
+
+</script></body></html>

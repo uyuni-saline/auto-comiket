@@ -1,0 +1,4 @@
+interface:
+  display_name: "Comiket 场刊与品书巡查"
+  short_description: "核对场刊与 CSV、生成离线地图、巡查 X 品书及 Melonbooks 两套商品清单"
+  default_prompt: "使用 $auto-comiket 核对最新清单，按参展日巡查 X 品书和两套 Melonbooks 商品并更新归档。"
